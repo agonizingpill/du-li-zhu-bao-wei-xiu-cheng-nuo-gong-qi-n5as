@@ -55,6 +55,7 @@ Compose 运行 Nginx、Python FastAPI、独立 Redis 消费进程、SQL 数据�
 | 工序与双见证 | `/bench_steps` /bench_steps/add-operation，/bench_steps/witness-stone | `frontend/src/pages/bench_steps.js` |
 | 工期区间 | `/lead_windows` /lead_windows/fit-window，/lead_windows/save-window | `frontend/src/pages/lead_windows.js` |
 | 客户承诺票 | `/promise_tickets` /promise_tickets/issue-ticket，/promise_tickets/revise-ticket | `frontend/src/pages/promise_tickets.js` |
+| 工台停用与整批重排 | `/bench_closures` /bench_closures/report，/promise_tickets/plan-reschedule，/promise_tickets/confirm-reschedule | `frontend/src/pages/promise_tickets.js`、`frontend/src/bench-outage.js` |
 
 SQL 实体与约束在 `backend/domain` 下维护。前端使用原生 ES modules。核心算子为 QuantileRegressor。两个线性 QuantileRegressor 分别拟合 0.2 和 0.8。110 条训练、末 30 条留出；分别报告损失和区间覆盖，另记预测顺序交叉次数。
 
@@ -65,5 +66,16 @@ SQL 实体与约束在 `backend/domain` 下维护。前端使用原生 ES module
 ### 工台占用规则
 
 工台 A/B 每个日历日仅接受一张现行票。签发区间从开工日开始，用 P80 日数折成闭区间。模型采用小店历史中的总工台分钟、饰件总重、贵重石数、排队单数，签发前复核工序快照和贵重石见证。日期重叠或重复签发返回明确原因。重排保留前序票编号、修订理由和原窗口，只有新窗口满足全部规则后同时更新状态。日期占用条和分位范围条直接读取后端记录。
+
+### 工台停用与整批重排
+
+班长在“承诺票与工台日程”页填停用起止日和重排截止日（可只封某座工台，留空表示 A/B 同封）。规则集中在 `backend/domain/bench_planning.py` 与 `bench_reschedule_service.py`：
+
+1. 报停写入 `bench_closures`，停用日在日历上斜纹封住；之后新签和改签（`jewel_scope.issue_ticket`）只要闭区间碰到停用日就返回 409。
+2. 受影响的票＝现行票中区间碰到本次停用段（或任一已生效停用段）者。每张票需要的连续日历日数取其估算凭证的 P80 `upper_days`，最早不早于饰件签收日。
+3. 试排在两座工台的现行占用与停用日之上枚举连续空档，所有拟排完工日不得晚于重排截止日；目标按字典序：先让晚交（拟排完工晚于原承诺最晚日）件数最少，再让总拖期天数最短，平局取整体更早、更少换台。
+4. 排不齐（无完整可行安排）时 `feasible=false`，页面提示“原票全部保留”，不产生任何切换。
+5. 确认在同一把发布咨询锁内复核：每张原票仍为现行、回传的原日期/工台未变、拟排不碰停用日、不超截止日、票间不重叠、且不与本批之外的现行票（含确认间隙并发签出的票）撞档；基准变化一律 409 并要求整批重算，绝不部分写入。
+6. 复核通过后一个事务内把全部原票置“已修订”、插入沿 `previous` 链复用同一估算上限的新现行票，整批一次性切换；停用记录保留，停用日照旧封住。页面用“原交期与拟排日期对照”表展示原工台/原开工/原交期与拟排工台/开工/完工、是否晚交和拖期天数。
 
 演示文案不含个人姓名、地址、付款或实物运输信息。三个角色状态映射分别见 `backend/core/roles.py` 与 `frontend/src/store.js`；市面实际工期以诊断和双方约定为准。

@@ -1,4 +1,5 @@
 import {benchCalendar} from '../bench-calendar.js';
+import {benchOutage} from '../bench-outage.js';
         import {workspace} from '../workspace.js';
         import {el} from '../dom.js';
 
@@ -139,7 +140,11 @@ import {benchCalendar} from '../bench-calendar.js';
         export const {title} = page;
         export const key = "promise_tickets";
         export async function render(root, role) {
-          await workspace(root, role, page);
-  await benchCalendar(root);
-
+          const refreshLedger = workspace(root, role, page);
+          await refreshLedger;
+          await benchCalendar(root);
+          await benchOutage(root, role, async () => {
+            await refreshLedger();
+            await benchCalendar(root);
+          });
         }

@@ -6,7 +6,7 @@ from core.db import metadata
 promise_tickets = Table('promise_tickets', metadata,
     Column('code', String(64), primary_key=True),
     Column('piece', String(64), ForeignKey('pieces.code'), nullable=False),
-    Column('estimate', String(64), ForeignKey('lead_windows.code'), nullable=False, unique=True),
+    Column('estimate', String(64), ForeignKey('lead_windows.code'), nullable=False),
     Column('bench', String(64), nullable=False),
     Column('start_day', String(160), nullable=False),
     Column('end_day', String(160), nullable=False),

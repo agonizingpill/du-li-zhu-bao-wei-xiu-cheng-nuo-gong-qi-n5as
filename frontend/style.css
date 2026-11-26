@@ -84,3 +84,24 @@ body { --paper:oklch(91% .017 54); --sheet:oklch(96% .015 69); --tint:oklch(85% 
 .occupied i { background:var(--accent);width:min(.62rem,4vw); }
 .range-track { display:flex;gap:.55rem;align-items:center;color:var(--accent);max-width:32rem;font-weight:700; }
 .range-track i { background:var(--accent);height:4px;flex:1; }
+
+/* 工台停用与整批重排 */
+.bench-outage { margin: .5rem 0 1.4rem; padding: clamp(.85rem,1.6vw,1.4rem); border:1px solid var(--line); border-inline-start:5px solid var(--accent); background:var(--sheet); }
+.bench-outage h2 { margin:0 0 .35rem; }
+.outage-form .outage-actions { display:flex; gap:.7rem; flex-wrap:wrap; align-items:center; margin-top:.4rem; }
+.outage-form .outage-actions .quiet { margin-left:0; }
+.closure-list { display:flex; flex-direction:column; gap:.4rem; margin:.7rem 0; }
+.closure-list h3 { margin:.2rem 0; font-size:1rem; }
+.closure-chip { align-self:flex-start; background:var(--tint); border:1px dashed var(--accent); border-radius:3px; padding:.25rem .6rem; font-size:.85rem; }
+.plan-metrics { font-weight:650; margin:.6rem 0 .4rem; }
+.plan-metrics strong { color:var(--accent); font-size:1.08em; }
+.compare-scroll { margin:.4rem 0 .7rem; max-height:26rem; overflow:auto; border:1px solid var(--line); }
+.compare-table caption { text-align:left; font-weight:700; padding:.45rem .6rem; background:var(--tint); }
+.compare-table .is-late td { color:oklch(45% .17 28); font-weight:600; }
+.compare-table td:nth-child(n+6) { background:oklch(96% .02 150 / .5); }
+.confirm-row { display:flex; gap:.8rem; align-items:center; flex-wrap:wrap; margin-top:.5rem; }
+.confirm-row .status { margin:0; flex:1 1 16rem; }
+.closure-blocks { display:flex; gap:.4rem; flex-wrap:wrap; }
+.closure-range { font-size:.78rem; border:1px solid var(--accent); color:var(--accent); border-radius:3px; padding:.1rem .4rem; }
+.occupied i.closed-day, .occupied i.hit-closed { background:repeating-linear-gradient(45deg, oklch(46% .16 28) 0 3px, oklch(80% .08 40) 3px 6px); }
+.occupied.closed-track { margin-top:.25rem; }

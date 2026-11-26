@@ -16,6 +16,10 @@ from scripts.seed_demo import seed
 async def lifespan(app):
     from core.db import engine
     metadata.create_all(engine)
+    # 整批重排允许同一估算凭证沿修订链复用；旧库可能还留着单列唯一约束，幂等卸下。
+    if engine.dialect.name == 'postgresql':
+        with engine.begin() as conn:
+            conn.execute(text('ALTER TABLE promise_tickets DROP CONSTRAINT IF EXISTS promise_tickets_estimate_key'))
     if SEED_DEMO:
         try:
             seed()

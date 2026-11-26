@@ -15,5 +15,9 @@ export function workspace(root, role, page) {
   root.replaceChildren(titleBlock(page.module, page.title, page.detail),
     el('div',{class:'work '+page.layout},panel,
       actions.length ? el('section',{class:'actions'},actions.map(x => actionForm(x, refresh))) : null));
-  return refresh();
+  // 保持“await workspace() 即等完首次台账加载”的旧时序；同时把 refresh 函数本身返回，
+  // 让工台停用面板在确认后可以只刷新台账。函数附带 then，使其可被 await。
+  const initial = refresh();
+  refresh.then = (onFulfilled, onRejected) => initial.then(onFulfilled, onRejected);
+  return refresh;
 }
